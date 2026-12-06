@@ -1,0 +1,51 @@
+name: Build resource pack
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate pack
+        run: |
+          set -e
+          test -f pack.mcmeta || { echo "pack.mcmeta is missing at the repo root"; exit 1; }
+          test -d assets || { echo "assets/ is missing at the repo root"; exit 1; }
+          python3 - <<'PY'
+          import json, pathlib, sys
+          bad = []
+          for p in pathlib.Path('.').rglob('*.json'):
+              try:
+                  json.loads(p.read_text(encoding='utf-8'))
+              except Exception as e:
+                  bad.append(f"{p}: {e}")
+          if bad:
+              print("Invalid JSON:")
+              print("\n".join(bad))
+              sys.exit(1)
+          print("All JSON files are valid")
+          PY
+
+      - name: Build zip
+        run: |
+          set -e
+          rm -f EI_MyPack.zip
+          zip -r -X EI_MyPack.zip pack.mcmeta assets
+          unzip -l EI_MyPack.zip | sed -n '1,8p'
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: pack-${{ github.run_number }}
+          name: "EI Pack build ${{ github.run_number }}"
+          files: EI_MyPack.zip
