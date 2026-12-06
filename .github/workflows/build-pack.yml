@@ -1,4 +1,5 @@
 name: Build resource pack
+run-name: Pack build #${{ github.run_number }} by @${{ github.actor }}
 
 on:
   push:
