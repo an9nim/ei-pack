@@ -40,7 +40,7 @@ jobs:
         run: |
           set -e
           rm -f EI_MyPack.zip
-          zip -r -X EI_MyPack.zip pack.mcmeta assets
+          zip -r -X -D EI_MyPack.zip pack.mcmeta assets
           unzip -l EI_MyPack.zip | sed -n '1,8p'
 
       - name: Publish release
