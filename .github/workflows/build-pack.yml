@@ -4,6 +4,9 @@ run-name: "Pack build #${{ github.run_number }} by @${{ github.actor }}"
 on:
   push:
     branches: [ main ]
+    paths:
+      - 'assets/**'
+      - 'pack.mcmeta'
   workflow_dispatch:
 
 permissions:
